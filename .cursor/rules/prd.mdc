@@ -1,0 +1,555 @@
+---
+alwaysApply: true
+---
+
+This is the Project Requirements Documentation:
+
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+Project: Erika’s Birthday Scavenger Hunt – “The Makers of the Gift”
+
+Version: 1.0
+Participants: 8 players
+Platform: Mobile-first web application
+Context: Scavenger hunt in an Airbnb (layout unknown in advance)
+
+⸻
+
+1. Vision & Objectives
+
+Vision
+
+Create a premium, aesthetic, immersive, and emotionally memorable scavenger hunt for Erika’s birthday, blending:
+	•	A custom interactive website acting as a game master
+	•	Physical exploration of an Airbnb
+	•	Team-based challenges
+	•	Asynchronous progression
+	•	Cross-team collaboration
+	•	A final collective and emotional resolution
+The app will be hosted on vercel.
+
+The experience must feel:
+	•	Elegant
+	•	Minimalist
+	•	Thoughtful
+	•	Playful
+	•	Innovative
+	•	Visually beautiful
+
+Primary Objective
+
+Guide all players through coordinated digital and physical challenges that culminate in the discovery of a collectively prepared gift for Erika, while making every participant feel essential and valued.
+
+⸻
+
+2. Language, Tone & Aesthetic Direction
+
+Product Language
+	•	All website content is in French
+	•	UI
+	•	Instructions
+	•	Riddles
+	•	Hints
+	•	Success / rejection messages
+	•	Narrative text
+
+This PRD is written in English for specification purposes only.
+
+Tone
+	•	Narrative and immersive
+	•	Poetic but fair
+	•	Never frustrating
+	•	Encourages curiosity, cooperation, and emotion
+
+Aesthetic Design Requirement (LOCKED)
+
+The website must follow a beautiful, aesthetic, and minimalist design:
+	•	Clean layouts with generous spacing
+	•	Calm, modern typography
+	•	Soft color palettes tied to the four elements
+	•	Subtle gradients or textures if needed
+	•	Purposeful, slow animations
+	•	No clutter or aggressive UI
+
+The website itself is part of the gift experience, not just a tool.
+
+⸻
+
+3. Participants & Teams
+
+Participants
+
+Erika, Kevin, Coralya, Maeva, Pierre, Safida, Solotiana, Mino
+
+Team Structure
+	•	4 teams of 2 players
+	•	Teams are randomly drawn during the Opening Ceremony
+	•	Each team is assigned one element:
+	•	Fire
+	•	Air
+	•	Water
+	•	Earth
+
+
+4. User Entry, Authentication & Lobby
+
+Entry Flow
+	1.	User opens the website
+	2.	Landing screen (French):
+« Appuie et maintiens le bouton pour dire ton prénom »
+	3.	User records their first name
+	4.	System transcribes it
+	5.	User confirms or retries
+	6.	A session-based player profile is created
+	7.	User is redirected to the lobby
+
+Lobby (LOCKED)
+	•	All logged-in players are placed in a shared lobby
+	•	The lobby remains active until all 8 players have logged in
+	•	Each player sees:
+	•	Their avatar
+	•	Avatars of players who have already joined
+	•	Status text: « En attente des autres aventuriers… »
+	•	When a new player joins: avatar appears in real time on all screens
+	•	When all 8 players are present: automatic transition to Opening Ceremony
+
+
+5. Player Profiles & Avatars
+	•	Bust-only illustrated avatars (head + shoulders)
+	•	Minimalist, cohesive style
+	•	No customization
+
+Fixed Avatar Mapping
+
+Player	Avatar Description
+Erika:	Fairly dark-skinned woman, shoulder-length hair, glasses
+Kevin:	Light-skinned Black man, short hair, long face
+Coralya:	Dark-skinned woman, long hair
+Maeva:	Light-skinned Black woman, shoulder-length hair
+Safida:	Black woman, ponytail
+Solotiana:	Light-skinned Black woman, glasses, long soft hair
+Mino:	Light-skinned woman, long soft hair, no glasses
+Pierre:	White man with a receding hairline
+
+
+⸻
+
+6. Visual & Animation Guidelines
+	•	Minimalist, premium aesthetic
+	•	Subtle micro-animations only
+	•	Ease-in / ease-out curves
+	•	Opacity, scale, and position over heavy effects
+	•	No blocking animations
+	•	Typical duration: 200–600ms
+	•	Slower pacing for emotional moments
+
+⸻
+
+7. Game Structure Overview
+
+Phases
+	1.	Lobby & Opening Ceremony
+	2.	Phase 1 — Elemental Team Challenges (detailed below)
+	3.	Phase 2 — Cross-Team Collaboration
+	4.	Phase 3 — Collective Final Puzzle & Gift Reveal
+
+⸻
+
+8. Opening Ceremony
+	1.	All players leave the lobby together
+	2.	Avatars displayed on a single screen
+	3.	Text: « Les 8 aventuriers sont réunis »
+	4.	Teams are randomly drawn
+	5.	Teams and elements are revealed
+	6.	Automatic transition to Phase 1
+
+⸻
+
+9. TEAM-BASED INTERACTION RULES (CRITICAL)
+
+Phases 1 & 2 — Team-Carried Gameplay
+	•	Only ONE member per team is required to interact with the website
+	•	The other member helps physically / verbally and may stay passive digitally
+	•	Progress is tracked at the team level
+
+Phase 3 — Individual Participation
+	•	All 8 players must interact individually
+	•	No one can act on behalf of another
+
+⸻
+
+10. Phase 1 — Elemental Team Challenges (FULL DETAILS)
+
+10.1 Phase 1 Entry
+
+After team draw, each team is routed to its Phase 1 screen:
+
+/phase-1/{element}
+
+Only one team member needs to interact with the site.
+
+⸻
+
+10.2 Global Rule — Team-Specific QR System (Phase 1)
+
+Each team will find an envelope containing a QR code. QR codes are team-specific.
+
+When a user scans a QR code, it lands them on:
+
+/phase-2/{element}/
+
+QR Validation Behavior
+	•	If the logged-in user belongs to that team:
+	•	Show fun themed congratulations
+	•	Mark Phase 1 completed for that team
+	•	Allow entry into Phase 2
+	•	If user is from another team:
+	•	Show playful rejection (“you have no place being here”)
+	•	Do not grant progress
+
+⸻
+
+10.3 Team Fire — Phase 1 (Heater / Radiator)
+
+Digital Challenge
+
+A riddle (French) displayed on the site:
+
+« Approche de la flamme invisible.
+Elle ne danse pas, elle ne crépite pas,
+mais elle veille, immobile. »
+
+Physical Action
+	•	Team Fire searches for the heater/radiator
+	•	They find an envelope with the Team Fire QR code
+
+Outcome
+	•	One member scans → lands on /phase-1/fire/phase2
+	•	If correct team: success screen + access to Phase 2
+	•	Wrong team: playful rejection
+
+⸻
+
+10.4 Team Air — Phase 1 (Curtain)
+
+Digital Challenge
+
+Scrambled letters puzzle displayed:
+
+Scramble:
+
+T V U E O R
+
+Instruction:
+
+« L’air n’aime pas être enfermé. Remets ces lettres dans le bon ordre. »
+
+Expected answer:
+	•	OUVERT
+
+After correct answer, the site reveals the clue:
+
+« Pour laisser passer l’air, on l’écarte. »
+
+Physical Action
+	•	Team Air goes to a curtain
+	•	Finds an envelope with Team Air QR code
+
+Outcome
+	•	One member scans → /phase-1/air/phase2
+
+⸻
+
+10.5 Team Water — Phase 1 (Droplets Animation → Bathtub)
+
+Digital Challenge
+
+A minimalist animated module:
+	•	8 droplets aligned at the top
+	•	Each droplet contains a number
+	•	Each droplet drops into its own bucket
+	•	Players must observe the drop order and input it as:
+
+X-X-X-X-X-X-X-X
+
+
+	•	There are 3 sequences, each with a different order
+
+Validation & Feedback
+	•	Correct: subtle ripple + proceed to next sequence
+	•	Incorrect: gentle message + replay sequence
+
+After all 3 are completed, the site reveals the riddle:
+
+**« Quand l’eau ne tombe plus,
+elle repose.
+
+Cherche là où le corps s’immerge
+et où le courant s’arrête. »**
+
+Physical Action
+	•	Team Water goes to the bathtub
+	•	Finds an envelope with Team Water QR code
+
+Outcome
+	•	One member scans → /phase-1/water/phase2
+
+⸻
+
+10.6 Team Earth — Phase 1 (10-Item Association → Low/Grounded spot)
+
+Digital Challenge
+
+A 10-item association puzzle:
+
+Zone A — Things (10)
+	1.	Arbre
+	2.	Maison
+	3.	Montagne
+	4.	Pont
+	5.	Statue
+	6.	Tour
+	7.	Corps
+	8.	Route
+	9.	Mur
+	10.	Escalier
+
+Zone B — What Holds Them (10)
+	1.	Racines
+	2.	Fondations
+	3.	Socle
+	4.	Base
+	5.	Ancrage
+	6.	Appui
+	7.	Structure
+	8.	Sol
+	9.	Équilibre
+	10.	Poids
+
+Instruction:
+
+« Rien ne tient par hasard. Associez chaque chose à ce qui la maintient. »
+
+Rules:
+	•	One-to-one mapping
+	•	Wrong matches return with calm feedback (no explicit hint)
+
+After completion, reveal the clue:
+
+« Je repose sur le sol
+sans jamais m’y confondre.
+
+Je couvre sans enfermer. »
+
+Physical Action
+	•	Team Earth searches a grounded / low location
+	•	Finds an envelope with Team Earth QR code
+
+Outcome
+	•	One member scans → /phase-1/earth/phase2
+
+⸻
+
+11. Phase 1 → Phase 2 Transition (QR Synchronization)
+
+QR URL Scheme
+
+/phase-2/{element}/
+
+Team Sync Behavior (LOCKED)
+
+When one team member scans the Phase 1 QR code:
+	•	That device enters Phase 2 immediately
+	•	On the teammate’s device, a button appears:
+« Aller à la phase 2 »
+	•	Clicking syncs them to Phase 2 (no scan required)
+
+Wrong team scans:
+	•	Playful rejection
+	•	No progress
+
+⸻
+
+12. Phase 2 — Cross-Team Collaboration (FULL DETAILS)
+
+12.1 Core Principles
+	•	Asynchronous progression
+	•	Only one active player per team required
+	•	Input normalization:
+	•	Case-insensitive
+	•	Accent-insensitive
+	•	Trim spaces
+
+12.2 Phase 2 Flow (Per Team)
+	1.	Team sees its riddle + Input #1
+	2.	Riddle leads to a physical location where a paper contains a word
+	3.	Enter word into Input #1
+	4.	After correct validation:
+	•	Input #2 appears
+	•	Hint line 1 appears always
+	•	Hint line 2 appears only if paired team has validated Input #1
+
+12.3 Phase 2 Team Locations & Words (LOCKED)
+	•	Fire → Pillow → BRAISE
+	•	Air → Fridge → TOURBILLON
+	•	Water → Toilets → ATLANTIQUE
+	•	Earth → Rug → STRATOSPHÈRE
+
+12.4 Hint Line 1 (Always)
+
+« C’est étrange… une seconde réponse est nécessaire. »
+
+12.5 Hint Line 2 (Conditional, starts with “Tu trouveras ta réponse…”)
+	•	Fire (if Air validated):
+« Tu trouveras ta réponse en suivant les sifflements de la nature. »
+	•	Air (if Fire validated):
+« Tu trouveras ta réponse là où la chaleur repose. »
+	•	Water (if Earth validated):
+« Tu trouveras ta réponse là où les arbres trouvent leur vie. »
+	•	Earth (if Water validated):
+« Tu trouveras ta réponse là où tout se purifie. »
+
+12.6 Phase 2 Pairings
+	•	Fire ↔ Air
+	•	Water ↔ Earth
+
+Input #2 expects the partner team’s word. (Exact “end-of-phase-2 completion screen” is implementation-defined; completing Phase 2 routes the team to Phase 3.)
+
+12.7 Team Sync in Phase 2
+
+If one teammate progresses, the other teammate sees a “join/sync” state and can follow without entering data.
+
+⸻
+
+13. Phase 3 — Collective Final Puzzle & Gift Reveal (FULL DETAILS)
+
+13.1 Core Rule
+	•	Every player must interact individually (Phase 3 only)
+	•	No shared actions
+
+13.2 Phase 3 Main Screen
+	•	Aesthetic dark background
+	•	8 stars, one per player
+Instruction:
+
+« Chaque étoile cache un indice.
+Touchez votre étoile.
+Chacun a un rôle à jouer. »
+
+13.3 Individual Star Mechanics
+	•	Each player must tap their own star
+	•	Tapping reveals their personal riddle
+	•	Each riddle leads to a physical location with one letter
+
+Riddle List (French) — One per Location
+
+Location: A book
+« J’abrite des mondes sans en montrer aucun.
+On m’ouvre pour voyager sans bouger. »
+
+Location: A flower
+« Je grandis sans marcher,
+je parle sans voix.
+On me regarde plus qu’on ne m’écoute. »
+
+Location: An oven
+« Je transforme sans magie ce que l’on me confie.
+Le temps et la chaleur font mon travail. »
+
+Location: A TV
+« Je montre le monde sans jamais en faire partie.
+On me regarde plus que je ne regarde. »
+
+Location: A wardrobe
+« J’abrite ce que l’on montre aux autres, mais je reste fermé.
+On m’ouvre avant de sortir. »
+
+Location: Car trunk
+« Je voyage sans voir la route.
+On me ferme avant de partir, et on m’ouvre à l’arrivée. »
+
+Location: A mailbox
+« Je reçois sans répondre.
+On m’ouvre avec l’espoir de trouver quelque chose. »
+
+Location: A bedroom drawer
+« Je garde ce que l’on veut retrouver sans le laisser traîner.
+On me tire vers soi pour me confier un secret. »
+13.4 Final Word
+
+The 8 letters form:
+
+ÉVIDENCE
+
+Validation is accent-insensitive (evidence accepted).
+
+Players enter it in a text field on their own screens.
+
+13.5 Final Confirmation Button (LOCKED)
+
+After the final word is validated, each player sees:
+
+« J’ai trouvé le butin »
+
+All 8 must press it.
+
+13.6 Final Collective Message (LOCKED)
+
+Once all 8 have pressed the button, display:
+
+**« Félicitations.
+
+Vous avez trouvé le butin.
+
+Ce cadeau n’existe que grâce à votre coopération,
+votre attention,
+et votre complicité.
+
+Merci à chacun d’entre vous.
+
+Aux yeux d’Erika,
+vous êtes tous précieux. »**
+
+13.7 Final Physical Action
+
+Final riddle appears pointing under the bed, and the gift is found under the bed.
+
+⸻
+
+14. Functional Requirements
+	•	Voice login + transcription + fallback
+	•	Lobby synchronization (8/8 required)
+	•	Random team draw
+	•	Phase routing
+	•	Team-level progress storage (Phases 1–2)
+	•	Individual-level progress storage (Phase 3)
+	•	QR validation by team
+	•	Animated puzzles (Water, Earth)
+	•	Input normalization (case/accents/spaces)
+	•	Dynamic hint line 2 reveal
+	•	Team sync CTA buttons (“Aller à la phase 2” etc.)
+	•	Phase 3 constellation UI and per-player star gating
+	•	Phase 3 group confirmation (8/8)
+
+⸻
+
+15. Non-Functional Requirements
+	•	Mobile-first, responsive
+	•	Works on average Wi-Fi
+	•	Fast loading, minimal assets
+	•	Graceful degradation (no mic → manual name)
+	•	No persistent storage of voice recordings
+
+⸻
+
+16. Success Criteria
+	•	No idle waiting during gameplay phases
+	•	Strong balance of digital + physical
+	•	Phase 1 feels different for every element
+	•	Phase 2 forces collaboration naturally
+	•	Phase 3 gives every person a role and ends emotionally
+	•	Erika experiences:
+	•	Beauty
+	•	Thoughtfulness
+	•	Creativity
+	•	A truly unforgettable moment
