@@ -50,12 +50,20 @@ const Phase2 = () => {
     }
   }, [teamData])
 
-  // Show hint 2 when partner team has validated input 1
+  // Show hint 2 only if this team validated AFTER partner team
+  // (i.e., only the second team to validate sees the hint)
   useEffect(() => {
-    if (partnerTeamData?.input1Word && input1Validated) {
-      setShowHint2(true)
+    if (partnerTeamData?.input1Word && teamData?.input1Word) {
+      // Both teams have validated - check who validated second
+      const partnerValidatedAt = partnerTeamData.input1ValidatedAt || 0
+      const thisTeamValidatedAt = teamData.input1ValidatedAt || 0
+      
+      // Only show hint if this team validated after the partner
+      if (thisTeamValidatedAt > partnerValidatedAt) {
+        setShowHint2(true)
+      }
     }
-  }, [partnerTeamData?.input1Word, input1Validated])
+  }, [partnerTeamData?.input1Word, partnerTeamData?.input1ValidatedAt, teamData?.input1Word, teamData?.input1ValidatedAt])
 
   // Check if Phase 2 is complete
   useEffect(() => {

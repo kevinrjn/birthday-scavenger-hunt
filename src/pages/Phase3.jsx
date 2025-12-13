@@ -15,17 +15,19 @@ const Phase3 = () => {
     revealStar,
     confirmLetterFound,
     allLettersFound,
+    confirmWordValidated,
+    allWordsValidated,
     foundTreasure,
     allFoundTreasure,
     normalizeText,
     devRevealAllStars,
     devAllLettersFound,
+    devAllWordsValidated,
     isDev
   } = useGame()
   
   const [myRiddle, setMyRiddle] = useState(null)
   const [finalWord, setFinalWord] = useState('')
-  const [wordValidated, setWordValidated] = useState(false)
   const [hasFoundTreasure, setHasFoundTreasure] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
@@ -70,6 +72,9 @@ const Phase3 = () => {
   // Check if current player has found their letter
   const hasFoundLetter = gameState?.players?.[currentPlayer?.id]?.letterFound
 
+  // Check if current player has validated the word
+  const hasValidatedWord = gameState?.players?.[currentPlayer?.id]?.wordValidated
+
   // Count revealed stars
   const revealedCount = useMemo(() => {
     if (!gameState?.players) return 0
@@ -80,6 +85,12 @@ const Phase3 = () => {
   const lettersFoundCount = useMemo(() => {
     if (!gameState?.players) return 0
     return Object.values(gameState.players).filter(p => p.letterFound).length
+  }, [gameState?.players])
+
+  // Count validated words
+  const wordsValidatedCount = useMemo(() => {
+    if (!gameState?.players) return 0
+    return Object.values(gameState.players).filter(p => p.wordValidated).length
   }, [gameState?.players])
 
   // All stars revealed = can show riddles
@@ -122,13 +133,14 @@ const Phase3 = () => {
     const expected = normalizeText(PHASE3_DATA.finalWord)
     
     if (normalized === expected) {
-      setWordValidated(true)
+      confirmWordValidated()
       setFeedback({ type: 'success', message: 'Le mot est correct !' })
+      setTimeout(() => setFeedback(null), 2000)
     } else {
       setFeedback({ type: 'error', message: 'Ce n\'est pas le bon mot...' })
       setTimeout(() => setFeedback(null), 2000)
     }
-  }, [finalWord, normalizeText])
+  }, [finalWord, normalizeText, confirmWordValidated])
 
   // Handle treasure found
   const handleTreasureFound = useCallback(() => {
@@ -382,7 +394,7 @@ const Phase3 = () => {
 
         {/* Waiting for all letters to be found */}
         <AnimatePresence>
-          {hasFoundLetter && !allLettersFound() && !wordValidated && (
+          {hasFoundLetter && !allLettersFound() && (
             <motion.div
               className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
               initial={{ opacity: 0 }}
@@ -434,9 +446,9 @@ const Phase3 = () => {
           )}
         </AnimatePresence>
 
-        {/* Final word input - shown only when all letters are found */}
+        {/* Final word input - shown only when all letters are found and player hasn't validated yet */}
         <AnimatePresence>
-          {allLettersFound() && !wordValidated && (
+          {allLettersFound() && !hasValidatedWord && (
             <motion.div
               className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
               initial={{ opacity: 0 }}
@@ -485,9 +497,63 @@ const Phase3 = () => {
           )}
         </AnimatePresence>
 
-        {/* Treasure found confirmation */}
+        {/* Waiting for all words to be validated */}
         <AnimatePresence>
-          {wordValidated && !hasFoundTreasure && (
+          {hasValidatedWord && !allWordsValidated() && (
+            <motion.div
+              className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="text-center"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+              >
+                <motion.div
+                  className="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-gold to-copper flex items-center justify-center"
+                  animate={{
+                    boxShadow: ['0 0 20px rgba(212,165,116,0.3)', '0 0 40px rgba(212,165,116,0.6)', '0 0 20px rgba(212,165,116,0.3)']
+                  }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                >
+                  <span className="text-2xl">✓</span>
+                </motion.div>
+                
+                <h3 className="font-display text-xl text-gold mb-2">
+                  Mot validé !
+                </h3>
+                
+                <p className="text-pearl/70 text-sm mb-4">
+                  En attente que tous valident le mot...
+                </p>
+                
+                <p className="text-pearl/50 text-lg font-display">
+                  {wordsValidatedCount} / 8
+                </p>
+                
+                <div className="mt-6">
+                  <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
+                </div>
+
+                {/* Dev mode: simulate all words validated */}
+                {isDev && (
+                  <button
+                    onClick={devAllWordsValidated}
+                    className="mt-6 px-4 py-2 bg-purple-600/80 text-white rounded-lg text-sm hover:bg-purple-500 transition-colors"
+                  >
+                    [DEV] Tous les mots validés
+                  </button>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Treasure found confirmation - shown only when ALL have validated */}
+        <AnimatePresence>
+          {allWordsValidated() && !hasFoundTreasure && (
             <motion.div
               className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
               initial={{ opacity: 0 }}

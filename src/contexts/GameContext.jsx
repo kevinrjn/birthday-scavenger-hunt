@@ -307,7 +307,14 @@ export const GameProvider = ({ children }) => {
   // Submit Phase 2 input
   const submitPhase2Input = useCallback(async (element, inputNumber, word) => {
     const field = inputNumber === 1 ? 'input1Word' : 'input2Word'
-    await updateTeam(element, { [field]: word.toUpperCase() })
+    const data = { [field]: word.toUpperCase() }
+    
+    // Track timestamp when input 1 is validated (to determine who validated first)
+    if (inputNumber === 1) {
+      data.input1ValidatedAt = Date.now()
+    }
+    
+    await updateTeam(element, data)
   }, [updateTeam])
 
   // Complete Phase 2
@@ -331,6 +338,18 @@ export const GameProvider = ({ children }) => {
     if (!effectiveGameState?.players) return false
     const players = Object.values(effectiveGameState.players)
     return players.length === 8 && players.every(p => p.letterFound)
+  }, [effectiveGameState])
+
+  // Confirm word validated (Phase 3)
+  const confirmWordValidated = useCallback(async () => {
+    await updatePlayer(currentPlayer.id, { wordValidated: true })
+  }, [currentPlayer, updatePlayer])
+
+  // Check if all players validated the word
+  const allWordsValidated = useCallback(() => {
+    if (!effectiveGameState?.players) return false
+    const players = Object.values(effectiveGameState.players)
+    return players.length === 8 && players.every(p => p.wordValidated)
   }, [effectiveGameState])
 
   // Found treasure (Phase 3)
@@ -427,6 +446,49 @@ export const GameProvider = ({ children }) => {
                 phase3Complete: false,
                 starRevealed: true,
                 letterFound: true,
+                wordValidated: false,
+                foundTreasure: false
+              }
+            }
+          }
+        }
+        return { ...prev, players: updatedPlayers }
+      })
+    }
+  }, [currentPlayer])
+
+  // Dev: Mark all other players' words as validated (for testing Phase 3)
+  const devAllWordsValidated = useCallback(async () => {
+    if (!isDev) return
+    
+    const allPlayerIds = Object.keys(PLAYERS)
+    
+    if (isSupabaseConfigured) {
+      for (const playerId of allPlayerIds) {
+        if (playerId !== currentPlayer?.id) {
+          await supabaseUpdatePlayer(playerId, { wordValidated: true })
+        }
+      }
+    } else {
+      setLocalGameState(prev => {
+        const updatedPlayers = { ...prev.players }
+        for (const playerId of allPlayerIds) {
+          if (playerId !== currentPlayer?.id) {
+            if (updatedPlayers[playerId]) {
+              updatedPlayers[playerId] = { ...updatedPlayers[playerId], wordValidated: true }
+            } else {
+              updatedPlayers[playerId] = {
+                name: PLAYERS[playerId].name,
+                id: playerId,
+                joinedAt: Date.now(),
+                phase: 'phase3',
+                team: null,
+                phase1Complete: true,
+                phase2Complete: true,
+                phase3Complete: false,
+                starRevealed: true,
+                letterFound: true,
+                wordValidated: true,
                 foundTreasure: false
               }
             }
@@ -460,6 +522,7 @@ export const GameProvider = ({ children }) => {
             phase3Complete: false,
             starRevealed: false,
             letterFound: false,
+            wordValidated: false,
             foundTreasure: false
           }
         }
@@ -528,6 +591,7 @@ export const GameProvider = ({ children }) => {
             phase3Complete: false,
             starRevealed: false,
             letterFound: false,
+            wordValidated: false,
             foundTreasure: false
           }
         }
@@ -564,6 +628,8 @@ export const GameProvider = ({ children }) => {
     revealStar,
     confirmLetterFound,
     allLettersFound,
+    confirmWordValidated,
+    allWordsValidated,
     foundTreasure,
     getConnectedPlayersCount,
     allFoundTreasure,
@@ -574,6 +640,7 @@ export const GameProvider = ({ children }) => {
     setDevTeam,
     devRevealAllStars,
     devAllLettersFound,
+    devAllWordsValidated,
     isDev
   }
 
