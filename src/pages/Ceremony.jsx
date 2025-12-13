@@ -102,9 +102,27 @@ const Ceremony = () => {
           navigate(`/phase-1/${myTeam.element}`)
         }, 2000)
         return () => clearTimeout(timer)
+      } else {
+        // Fallback: retry after a short delay (in case state is still syncing)
+        const retryTimer = setTimeout(() => {
+          // Re-check with latest gameState
+          const currentTeams = gameState?.teams
+          if (currentTeams && currentPlayer) {
+            for (const [element, team] of Object.entries(currentTeams)) {
+              if (team.members?.includes(currentPlayer.id)) {
+                navigate(`/phase-1/${element}`)
+                return
+              }
+            }
+          }
+          // If still no team found, go back to lobby
+          console.warn('Could not find team for player, returning to lobby')
+          navigate('/lobby')
+        }, 3000)
+        return () => clearTimeout(retryTimer)
       }
     }
-  }, [stage, teams, currentPlayer, navigate])
+  }, [stage, teams, currentPlayer, navigate, gameState])
 
   return (
     <PageWrapper className="items-center justify-center p-6 overflow-hidden">

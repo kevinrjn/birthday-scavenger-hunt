@@ -1,18 +1,18 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { 
   subscribeToGame, 
-  joinGame as firebaseJoinGame, 
-  updatePlayer as firebaseUpdatePlayer, 
-  setTeams as firebaseSetTeams, 
-  updateTeam as firebaseUpdateTeam,
-  setGamePhase as firebaseSetGamePhase,
-  isFirebaseConfigured
-} from '../firebase'
+  joinGame as supabaseJoinGame, 
+  updatePlayer as supabaseUpdatePlayer, 
+  setTeams as supabaseSetTeams, 
+  updateTeam as supabaseUpdateTeam,
+  setGamePhase as supabaseSetGamePhase,
+  isSupabaseConfigured
+} from '../supabase'
 import { findPlayerByName, PLAYERS } from '../data/players'
 
 const GameContext = createContext(null)
 
-const isDev = import.meta.env.DEV
+const isDev = import.meta.env.VITE_GAME_ID?.includes('-dev') ?? false
 
 export const useGame = () => {
   const context = useContext(GameContext)
@@ -39,7 +39,7 @@ export const GameProvider = ({ children }) => {
   const [error, setError] = useState(null)
   
   // Use local state if Firebase isn't configured
-  const effectiveGameState = isFirebaseConfigured ? gameState : localGameState
+  const effectiveGameState = isSupabaseConfigured ? gameState : localGameState
 
   // Load player and game state from session storage
   useEffect(() => {
@@ -60,7 +60,7 @@ export const GameProvider = ({ children }) => {
       setCurrentPlayer(player)
       
       // Merge loaded state with player data in a single setState call
-      if (!isFirebaseConfigured) {
+      if (!isSupabaseConfigured) {
         setLocalGameState(prev => {
           // Start with loaded state if available, otherwise use prev (initial state)
           const baseState = loadedState || prev
@@ -100,7 +100,7 @@ export const GameProvider = ({ children }) => {
 
   // Subscribe to game state (Firebase) or use local state
   useEffect(() => {
-    if (isFirebaseConfigured) {
+    if (isSupabaseConfigured) {
       try {
         const unsubscribe = subscribeToGame((data) => {
           setGameState(data)
@@ -113,7 +113,7 @@ export const GameProvider = ({ children }) => {
         setGameState(null)
       }
     } else {
-      console.log('Running in local mode (no Firebase)')
+      console.log('Running in local mode (no Supabase)')
     }
   }, [])
 
@@ -121,7 +121,7 @@ export const GameProvider = ({ children }) => {
   useEffect(() => {
     // Skip during initial load - isLoading is true until loading useEffect completes
     // This prevents overwriting sessionStorage with initial empty state
-    if (!isFirebaseConfigured && localGameState && !isLoading) {
+    if (!isSupabaseConfigured && localGameState && !isLoading) {
       sessionStorage.setItem('localGameState', JSON.stringify(localGameState))
     }
   }, [localGameState, isLoading])
@@ -145,8 +145,8 @@ export const GameProvider = ({ children }) => {
         throw new Error(`${player.name} a déjà rejoint la partie`)
       }
 
-      if (isFirebaseConfigured) {
-        await firebaseJoinGame(player.name, player.id)
+      if (isSupabaseConfigured) {
+        await supabaseJoinGame(player.name, player.id)
       } else {
         // Local mode: update local state
         setLocalGameState(prev => ({
@@ -241,9 +241,9 @@ export const GameProvider = ({ children }) => {
       }
     }
 
-    if (isFirebaseConfigured) {
-      await firebaseSetTeams(teams)
-      await firebaseSetGamePhase('ceremony')
+    if (isSupabaseConfigured) {
+      await supabaseSetTeams(teams)
+      await supabaseSetGamePhase('ceremony')
     } else {
       // Local mode
       setLocalGameState(prev => {
@@ -270,8 +270,8 @@ export const GameProvider = ({ children }) => {
 
   // Update player (local or Firebase)
   const updatePlayer = useCallback(async (playerId, data) => {
-    if (isFirebaseConfigured) {
-      await firebaseUpdatePlayer(playerId, data)
+    if (isSupabaseConfigured) {
+      await supabaseUpdatePlayer(playerId, data)
     } else {
       setLocalGameState(prev => ({
         ...prev,
@@ -285,8 +285,8 @@ export const GameProvider = ({ children }) => {
 
   // Update team (local or Firebase)
   const updateTeam = useCallback(async (element, data) => {
-    if (isFirebaseConfigured) {
-      await firebaseUpdateTeam(element, data)
+    if (isSupabaseConfigured) {
+      await supabaseUpdateTeam(element, data)
     } else {
       setLocalGameState(prev => ({
         ...prev,
@@ -337,14 +337,59 @@ export const GameProvider = ({ children }) => {
     const players = Object.values(effectiveGameState.players)
     return players.length === 8 && players.every(p => p.foundTreasure)
   }, [effectiveGameState])
+
+  // Dev: Reveal all other players' stars (for testing Phase 3)
+  const devRevealAllStars = useCallback(async () => {
+    if (!isDev) return
+    
+    // Use all known player IDs from PLAYERS constant
+    const allPlayerIds = Object.keys(PLAYERS)
+    
+    if (isSupabaseConfigured) {
+      // Supabase: update each player individually
+      for (const playerId of allPlayerIds) {
+        if (playerId !== currentPlayer?.id) {
+          await supabaseUpdatePlayer(playerId, { starRevealed: true })
+        }
+      }
+    } else {
+      // Local mode: batch update all players at once, creating any missing ones
+      setLocalGameState(prev => {
+        const updatedPlayers = { ...prev.players }
+        for (const playerId of allPlayerIds) {
+          if (playerId !== currentPlayer?.id) {
+            if (updatedPlayers[playerId]) {
+              // Player exists, just update starRevealed
+              updatedPlayers[playerId] = { ...updatedPlayers[playerId], starRevealed: true }
+            } else {
+              // Player doesn't exist, create them with starRevealed
+              updatedPlayers[playerId] = {
+                name: PLAYERS[playerId].name,
+                id: playerId,
+                joinedAt: Date.now(),
+                phase: 'phase3',
+                team: null,
+                phase1Complete: true,
+                phase2Complete: true,
+                phase3Complete: false,
+                starRevealed: true,
+                foundTreasure: false
+              }
+            }
+          }
+        }
+        return { ...prev, players: updatedPlayers }
+      })
+    }
+  }, [currentPlayer])
   
   // Dev: Add player to local state (for testing)
   const addPlayerToLobby = useCallback(async (playerId) => {
     const player = PLAYERS[playerId]
     if (!player) return
     
-    if (isFirebaseConfigured) {
-      await firebaseJoinGame(player.name, player.id)
+    if (isSupabaseConfigured) {
+      await supabaseJoinGame(player.name, player.id)
     } else {
       setLocalGameState(prev => ({
         ...prev,
@@ -409,9 +454,9 @@ export const GameProvider = ({ children }) => {
       playerIndex += 2
     }
     
-    if (isFirebaseConfigured) {
-      await firebaseSetTeams(teams)
-      await firebaseSetGamePhase('ceremony')
+    if (isSupabaseConfigured) {
+      await supabaseSetTeams(teams)
+      await supabaseSetGamePhase('ceremony')
     } else {
       // Build updated players object with team assignments
       const updatedPlayers = {}
@@ -467,8 +512,10 @@ export const GameProvider = ({ children }) => {
     normalizeText,
     updatePlayer,
     addPlayerToLobby,
-    isFirebaseConfigured,
-    setDevTeam
+    isSupabaseConfigured,
+    setDevTeam,
+    devRevealAllStars,
+    isDev
   }
 
   return (

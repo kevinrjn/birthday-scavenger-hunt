@@ -17,7 +17,7 @@ mais elle veille, immobile.`,
       type: 'scramble',
       letters: ['T', 'V', 'U', 'E', 'O', 'R'],
       answer: 'OUVERT',
-      instruction: `L'air n'aime pas être enfermé. Remets ces lettres dans le bon ordre.`
+      instruction: `Remets ces lettres dans le bon ordre.`
     },
     clueAfterPuzzle: `Pour laisser passer l'air, on l'écarte.`,
     location: 'Rideau',

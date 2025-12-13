@@ -15,7 +15,9 @@ const Phase3 = () => {
     revealStar, 
     foundTreasure,
     allFoundTreasure,
-    normalizeText 
+    normalizeText,
+    devRevealAllStars,
+    isDev
   } = useGame()
   
   const [myRiddle, setMyRiddle] = useState(null)
@@ -70,6 +72,16 @@ const Phase3 = () => {
     return Object.values(gameState.players).filter(p => p.starRevealed).length
   }, [gameState?.players])
 
+  // All stars revealed = can show riddles
+  const allStarsRevealed = revealedCount === 8
+
+  // Show riddle only when all 8 stars are revealed AND current player has revealed
+  useEffect(() => {
+    if (allStarsRevealed && hasRevealed && !myRiddle) {
+      setMyRiddle(currentRiddle)
+    }
+  }, [allStarsRevealed, hasRevealed, myRiddle, currentRiddle])
+
   // Check for all found treasure -> navigate to final
   useEffect(() => {
     if (allFoundTreasure()) {
@@ -77,14 +89,13 @@ const Phase3 = () => {
     }
   }, [allFoundTreasure, navigate])
 
-  // Handle star tap
+  // Handle star tap - only marks as revealed, doesn't show riddle yet
   const handleStarTap = useCallback((playerId) => {
     if (playerId !== currentPlayer?.id) return
     if (hasRevealed) return
     
-    setMyRiddle(currentRiddle)
     revealStar()
-  }, [currentPlayer?.id, hasRevealed, currentRiddle, revealStar])
+  }, [currentPlayer?.id, hasRevealed, revealStar])
 
   // Handle letter found
   const handleLetterFound = useCallback(() => {
@@ -256,6 +267,60 @@ const Phase3 = () => {
         >
           {revealedCount} / 8 étoiles révélées
         </motion.div>
+
+        {/* Waiting for all stars to be revealed */}
+        <AnimatePresence>
+          {hasRevealed && !allStarsRevealed && (
+            <motion.div
+              className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="text-center"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+              >
+                <motion.div
+                  className="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-gold to-copper flex items-center justify-center"
+                  animate={{
+                    boxShadow: ['0 0 20px rgba(212,165,116,0.3)', '0 0 40px rgba(212,165,116,0.6)', '0 0 20px rgba(212,165,116,0.3)']
+                  }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                >
+                  <span className="text-2xl">⭐</span>
+                </motion.div>
+                
+                <h3 className="font-display text-xl text-gold mb-2">
+                  Ton étoile est prête
+                </h3>
+                
+                <p className="text-pearl/70 text-sm mb-4">
+                  En attente que tous touchent leur étoile...
+                </p>
+                
+                <p className="text-pearl/50 text-lg font-display">
+                  {revealedCount} / 8
+                </p>
+                
+                <div className="mt-6">
+                  <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
+                </div>
+
+                {/* Dev mode: simulate all stars */}
+                {isDev && (
+                  <button
+                    onClick={devRevealAllStars}
+                    className="mt-6 px-4 py-2 bg-purple-600/80 text-white rounded-lg text-sm hover:bg-purple-500 transition-colors"
+                  >
+                    [DEV] Révéler toutes les étoiles
+                  </button>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* My riddle modal */}
         <AnimatePresence>

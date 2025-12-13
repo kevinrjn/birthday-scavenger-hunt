@@ -5,8 +5,9 @@ import { useGame } from '../contexts/GameContext'
 import PageWrapper from '../components/PageWrapper'
 import Avatar from '../components/Avatar'
 import { PLAYERS } from '../data/players'
+import { setTeams as supabaseSetTeams, setGamePhase as supabaseSetGamePhase, joinGame as supabaseJoinGame, isSupabaseConfigured } from '../supabase'
 
-const isDev = import.meta.env.DEV
+const isDev = import.meta.env.VITE_GAME_ID?.includes('-dev') ?? false
 
 const Lobby = () => {
   const navigate = useNavigate()
@@ -28,15 +29,37 @@ const Lobby = () => {
       
       // Add missing players one by one with a small delay for visual effect
       for (const playerId of missingPlayers) {
-        await addPlayerToLobby(playerId)
+        if (isSupabaseConfigured) {
+          await supabaseJoinGame(PLAYERS[playerId].name, playerId)
+        } else {
+          await addPlayerToLobby(playerId)
+        }
         await new Promise(resolve => setTimeout(resolve, 200))
       }
       
-      // Use drawTeams() to properly save teams to gameState/sessionStorage
-      setTimeout(async () => {
-        await drawTeams()
-        navigate('/ceremony')
-      }, 500)
+      // Build teams directly using PLAYERS keys (don't rely on async state)
+      const allPlayerIds = Object.keys(PLAYERS)
+      const shuffled = [...allPlayerIds].sort(() => Math.random() - 0.5)
+      
+      const teams = {
+        fire: { members: [shuffled[0], shuffled[1]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+        air: { members: [shuffled[2], shuffled[3]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+        water: { members: [shuffled[4], shuffled[5]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+        earth: { members: [shuffled[6], shuffled[7]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null }
+      }
+      
+      // Save teams directly to Supabase or local state
+      if (isSupabaseConfigured) {
+        await supabaseSetTeams(teams)
+        await supabaseSetGamePhase('ceremony')
+      } else {
+        drawTeams() // fire and forget for local mode
+      }
+      
+      // Small delay to let state sync, then navigate with teams
+      setTimeout(() => {
+        navigate('/ceremony', { state: { teams } })
+      }, 300)
     } catch (err) {
       console.error('Error filling lobby:', err)
     }
@@ -57,13 +80,32 @@ const Lobby = () => {
       setHasTriggeredCeremony(true)
       // Small delay for dramatic effect
       const timer = setTimeout(async () => {
-        await drawTeams()
-        // Navigate directly after drawing teams
-        navigate('/ceremony')
+        // Build teams from actual connected players
+        const playerIds = Object.keys(gameState?.players || {})
+        if (playerIds.length !== 8) return
+        
+        const shuffled = [...playerIds].sort(() => Math.random() - 0.5)
+        const teams = {
+          fire: { members: [shuffled[0], shuffled[1]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+          air: { members: [shuffled[2], shuffled[3]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+          water: { members: [shuffled[4], shuffled[5]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null },
+          earth: { members: [shuffled[6], shuffled[7]], phase1Complete: false, phase2Complete: false, input1Word: null, input2Word: null }
+        }
+        
+        // Save to Supabase or local
+        if (isSupabaseConfigured) {
+          await supabaseSetTeams(teams)
+          await supabaseSetGamePhase('ceremony')
+        } else {
+          drawTeams()
+        }
+        
+        // Navigate with teams in state
+        navigate('/ceremony', { state: { teams } })
       }, 2000)
       return () => clearTimeout(timer)
     }
-  }, [allPlayersConnected, hasTriggeredCeremony, drawTeams, gameState?.phase, navigate])
+  }, [allPlayersConnected, hasTriggeredCeremony, drawTeams, gameState?.phase, gameState?.players, navigate])
 
   // Get connected player IDs
   const connectedPlayers = gameState?.players ? Object.keys(gameState.players) : []
