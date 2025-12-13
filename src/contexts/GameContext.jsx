@@ -321,6 +321,18 @@ export const GameProvider = ({ children }) => {
     await updatePlayer(currentPlayer.id, { starRevealed: true })
   }, [currentPlayer, updatePlayer])
 
+  // Confirm letter found (Phase 3)
+  const confirmLetterFound = useCallback(async () => {
+    await updatePlayer(currentPlayer.id, { letterFound: true })
+  }, [currentPlayer, updatePlayer])
+
+  // Check if all players found their letters
+  const allLettersFound = useCallback(() => {
+    if (!effectiveGameState?.players) return false
+    const players = Object.values(effectiveGameState.players)
+    return players.length === 8 && players.every(p => p.letterFound)
+  }, [effectiveGameState])
+
   // Found treasure (Phase 3)
   const foundTreasure = useCallback(async () => {
     await updatePlayer(currentPlayer.id, { foundTreasure: true })
@@ -373,6 +385,48 @@ export const GameProvider = ({ children }) => {
                 phase2Complete: true,
                 phase3Complete: false,
                 starRevealed: true,
+                letterFound: false,
+                foundTreasure: false
+              }
+            }
+          }
+        }
+        return { ...prev, players: updatedPlayers }
+      })
+    }
+  }, [currentPlayer])
+
+  // Dev: Mark all other players' letters as found (for testing Phase 3)
+  const devAllLettersFound = useCallback(async () => {
+    if (!isDev) return
+    
+    const allPlayerIds = Object.keys(PLAYERS)
+    
+    if (isSupabaseConfigured) {
+      for (const playerId of allPlayerIds) {
+        if (playerId !== currentPlayer?.id) {
+          await supabaseUpdatePlayer(playerId, { letterFound: true })
+        }
+      }
+    } else {
+      setLocalGameState(prev => {
+        const updatedPlayers = { ...prev.players }
+        for (const playerId of allPlayerIds) {
+          if (playerId !== currentPlayer?.id) {
+            if (updatedPlayers[playerId]) {
+              updatedPlayers[playerId] = { ...updatedPlayers[playerId], letterFound: true }
+            } else {
+              updatedPlayers[playerId] = {
+                name: PLAYERS[playerId].name,
+                id: playerId,
+                joinedAt: Date.now(),
+                phase: 'phase3',
+                team: null,
+                phase1Complete: true,
+                phase2Complete: true,
+                phase3Complete: false,
+                starRevealed: true,
+                letterFound: true,
                 foundTreasure: false
               }
             }
@@ -405,6 +459,7 @@ export const GameProvider = ({ children }) => {
             phase2Complete: false,
             phase3Complete: false,
             starRevealed: false,
+            letterFound: false,
             foundTreasure: false
           }
         }
@@ -472,6 +527,7 @@ export const GameProvider = ({ children }) => {
             phase2Complete: false,
             phase3Complete: false,
             starRevealed: false,
+            letterFound: false,
             foundTreasure: false
           }
         }
@@ -506,6 +562,8 @@ export const GameProvider = ({ children }) => {
     submitPhase2Input,
     completePhase2,
     revealStar,
+    confirmLetterFound,
+    allLettersFound,
     foundTreasure,
     getConnectedPlayersCount,
     allFoundTreasure,
@@ -515,6 +573,7 @@ export const GameProvider = ({ children }) => {
     isSupabaseConfigured,
     setDevTeam,
     devRevealAllStars,
+    devAllLettersFound,
     isDev
   }
 

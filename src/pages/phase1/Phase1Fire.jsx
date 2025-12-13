@@ -90,7 +90,7 @@ const Phase1Fire = () => {
           transition={{ delay: 0.8 }}
         >
           <p className="text-pearl/60 text-sm">
-            Trouve l'emplacement caché et scanne le QR code pour continuer.
+            Trouve l'emplacement caché.
           </p>
         </motion.div>
       </motion.div>

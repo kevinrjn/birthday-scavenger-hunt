@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGame } from '../contexts/GameContext'
@@ -13,7 +13,8 @@ const Lobby = () => {
   const navigate = useNavigate()
   const { gameState, currentPlayer, getConnectedPlayersCount, drawTeams, addPlayerToLobby, setDevTeam } = useGame()
   const [isFillingLobby, setIsFillingLobby] = useState(false)
-  const [hasTriggeredCeremony, setHasTriggeredCeremony] = useState(false)
+  const hasTriggeredCeremonyRef = useRef(false)
+  const gameStateRef = useRef(gameState)
 
   const connectedCount = getConnectedPlayersCount()
   const allPlayersConnected = connectedCount === 8
@@ -67,6 +68,11 @@ const Lobby = () => {
     setIsFillingLobby(false)
   }
 
+  // Keep gameStateRef updated so the timeout can access fresh data
+  useEffect(() => {
+    gameStateRef.current = gameState
+  }, [gameState])
+
   // Watch for ceremony phase
   useEffect(() => {
     if (gameState?.phase === 'ceremony') {
@@ -76,12 +82,13 @@ const Lobby = () => {
 
   // Auto-trigger team draw when all players are connected
   useEffect(() => {
-    if (allPlayersConnected && !hasTriggeredCeremony && gameState?.phase !== 'ceremony') {
-      setHasTriggeredCeremony(true)
+    if (allPlayersConnected && !hasTriggeredCeremonyRef.current && gameState?.phase !== 'ceremony') {
+      hasTriggeredCeremonyRef.current = true
       // Small delay for dramatic effect
       const timer = setTimeout(async () => {
-        // Build teams from actual connected players
-        const playerIds = Object.keys(gameState?.players || {})
+        // Get fresh player data from ref (not stale closure)
+        const currentGameState = gameStateRef.current
+        const playerIds = Object.keys(currentGameState?.players || {})
         if (playerIds.length !== 8) return
         
         const shuffled = [...playerIds].sort(() => Math.random() - 0.5)
@@ -105,7 +112,7 @@ const Lobby = () => {
       }, 2000)
       return () => clearTimeout(timer)
     }
-  }, [allPlayersConnected, hasTriggeredCeremony, drawTeams, gameState?.phase, gameState?.players, navigate])
+  }, [allPlayersConnected, drawTeams, gameState?.phase, navigate])
 
   // Get connected player IDs
   const connectedPlayers = gameState?.players ? Object.keys(gameState.players) : []

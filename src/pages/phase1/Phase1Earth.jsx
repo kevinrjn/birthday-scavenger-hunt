@@ -76,6 +76,7 @@ const Phase1Earth = () => {
       setTimeout(() => {
         setIncorrectPair(null)
         setSelectedA(null)
+        setPairs({}) // Reset all pairs on wrong match
       }, 1000)
     }
   }, [selectedA, pairs, data.puzzle.correctPairs])
@@ -262,7 +263,7 @@ const Phase1Earth = () => {
 
               <div className="p-4 border border-earth-500/20 rounded-lg">
                 <p className="text-pearl/60 text-sm">
-                  Trouve l'emplacement caché et scanne le QR code pour continuer.
+                  Trouve l'emplacement caché.
                 </p>
               </div>
             </motion.div>

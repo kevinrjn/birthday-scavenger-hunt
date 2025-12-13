@@ -202,7 +202,7 @@ const Phase1Air = () => {
 
               <div className="p-4 border border-air-500/20 rounded-lg">
                 <p className="text-pearl/60 text-sm">
-                  Trouve l'emplacement caché et scanne le QR code pour continuer.
+                  Trouve l'emplacement caché.
                 </p>
               </div>
             </motion.div>

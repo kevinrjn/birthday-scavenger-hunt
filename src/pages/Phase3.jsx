@@ -12,17 +12,18 @@ const Phase3 = () => {
   const { 
     gameState, 
     currentPlayer, 
-    revealStar, 
+    revealStar,
+    confirmLetterFound,
+    allLettersFound,
     foundTreasure,
     allFoundTreasure,
     normalizeText,
     devRevealAllStars,
+    devAllLettersFound,
     isDev
   } = useGame()
   
   const [myRiddle, setMyRiddle] = useState(null)
-  const [letterFound, setLetterFound] = useState('')
-  const [showInput, setShowInput] = useState(false)
   const [finalWord, setFinalWord] = useState('')
   const [wordValidated, setWordValidated] = useState(false)
   const [hasFoundTreasure, setHasFoundTreasure] = useState(false)
@@ -66,21 +67,34 @@ const Phase3 = () => {
   // Check if current player has revealed their star
   const hasRevealed = gameState?.players?.[currentPlayer?.id]?.starRevealed
 
+  // Check if current player has found their letter
+  const hasFoundLetter = gameState?.players?.[currentPlayer?.id]?.letterFound
+
   // Count revealed stars
   const revealedCount = useMemo(() => {
     if (!gameState?.players) return 0
     return Object.values(gameState.players).filter(p => p.starRevealed).length
   }, [gameState?.players])
 
+  // Count found letters
+  const lettersFoundCount = useMemo(() => {
+    if (!gameState?.players) return 0
+    return Object.values(gameState.players).filter(p => p.letterFound).length
+  }, [gameState?.players])
+
   // All stars revealed = can show riddles
   const allStarsRevealed = revealedCount === 8
 
-  // Show riddle only when all 8 stars are revealed AND current player has revealed
+  // Show riddle only when all 8 stars are revealed AND current player has revealed AND hasn't found letter yet
   useEffect(() => {
-    if (allStarsRevealed && hasRevealed && !myRiddle) {
+    if (allStarsRevealed && hasRevealed && !hasFoundLetter && !myRiddle) {
       setMyRiddle(currentRiddle)
     }
-  }, [allStarsRevealed, hasRevealed, myRiddle, currentRiddle])
+    // Clear riddle if player has found letter
+    if (hasFoundLetter && myRiddle) {
+      setMyRiddle(null)
+    }
+  }, [allStarsRevealed, hasRevealed, hasFoundLetter, myRiddle, currentRiddle])
 
   // Check for all found treasure -> navigate to final
   useEffect(() => {
@@ -97,11 +111,10 @@ const Phase3 = () => {
     revealStar()
   }, [currentPlayer?.id, hasRevealed, revealStar])
 
-  // Handle letter found
+  // Handle letter found - confirm the player found their letter
   const handleLetterFound = useCallback(() => {
-    if (!letterFound.trim()) return
-    setShowInput(true)
-  }, [letterFound])
+    confirmLetterFound()
+  }, [confirmLetterFound])
 
   // Validate final word
   const validateFinalWord = useCallback(() => {
@@ -198,14 +211,12 @@ const Phase3 = () => {
             const canTap = isMe && !hasRevealed
             
             return (
-              <motion.button
+              <button
                 key={playerId}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 ${canTap ? 'cursor-pointer' : 'cursor-default'}`}
                 style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                 onClick={() => handleStarTap(playerId)}
                 disabled={!canTap}
-                whileHover={canTap ? { scale: 1.2 } : {}}
-                whileTap={canTap ? { scale: 0.9 } : {}}
               >
                 {/* Star glow */}
                 <motion.div
@@ -236,6 +247,8 @@ const Phase3 = () => {
                   animate={isRevealed ? {
                     boxShadow: ['0 0 10px rgba(212,165,116,0.3)', '0 0 20px rgba(212,165,116,0.5)', '0 0 10px rgba(212,165,116,0.3)']
                   } : {}}
+                  whileHover={canTap ? { scale: 1.15 } : {}}
+                  whileTap={canTap ? { scale: 0.95 } : {}}
                   transition={{ repeat: Infinity, duration: 2 }}
                 >
                   {isRevealed ? (
@@ -253,7 +266,7 @@ const Phase3 = () => {
                 }`}>
                   {PLAYERS[playerId]?.name}
                 </span>
-              </motion.button>
+              </button>
             )
           })}
         </motion.div>
@@ -324,7 +337,7 @@ const Phase3 = () => {
 
         {/* My riddle modal */}
         <AnimatePresence>
-          {myRiddle && !showInput && (
+          {myRiddle && !hasFoundLetter && (
             <motion.div
               className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
               initial={{ opacity: 0 }}
@@ -352,36 +365,78 @@ const Phase3 = () => {
                   {myRiddle.riddle}
                 </p>
                 
-                <div className="space-y-4">
-                  <p className="text-pearl/60 text-sm">
-                    Trouve la lettre cachée à cet endroit et entre-la :
-                  </p>
-                  
-                  <input
-                    type="text"
-                    value={letterFound}
-                    onChange={(e) => setLetterFound(e.target.value.toUpperCase().slice(0, 1))}
-                    placeholder="?"
-                    className="w-16 h-16 text-center font-mono text-3xl mx-auto"
-                    maxLength={1}
-                  />
-                  
-                  <button
-                    onClick={handleLetterFound}
-                    className="btn btn-primary w-full"
-                    disabled={!letterFound}
-                  >
-                    J'ai trouvé ma lettre
-                  </button>
-                </div>
+                <p className="text-pearl/60 text-sm mb-6">
+                  Trouve la lettre cachée à cet endroit.
+                </p>
+                
+                <button
+                  onClick={handleLetterFound}
+                  className="btn btn-primary w-full"
+                >
+                  J'ai trouvé ma lettre
+                </button>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Final word input */}
+        {/* Waiting for all letters to be found */}
         <AnimatePresence>
-          {showInput && !wordValidated && (
+          {hasFoundLetter && !allLettersFound() && !wordValidated && (
+            <motion.div
+              className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="text-center"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+              >
+                <motion.div
+                  className="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-gold to-copper flex items-center justify-center"
+                  animate={{
+                    boxShadow: ['0 0 20px rgba(212,165,116,0.3)', '0 0 40px rgba(212,165,116,0.6)', '0 0 20px rgba(212,165,116,0.3)']
+                  }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                >
+                  <span className="text-2xl font-display text-midnight">{currentRiddle?.letter}</span>
+                </motion.div>
+                
+                <h3 className="font-display text-xl text-gold mb-2">
+                  Ta lettre est prête
+                </h3>
+                
+                <p className="text-pearl/70 text-sm mb-4">
+                  En attente que tous trouvent leur lettre...
+                </p>
+                
+                <p className="text-pearl/50 text-lg font-display">
+                  {lettersFoundCount} / 8
+                </p>
+                
+                <div className="mt-6">
+                  <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
+                </div>
+
+                {/* Dev mode: simulate all letters found */}
+                {isDev && (
+                  <button
+                    onClick={devAllLettersFound}
+                    className="mt-6 px-4 py-2 bg-purple-600/80 text-white rounded-lg text-sm hover:bg-purple-500 transition-colors"
+                  >
+                    [DEV] Toutes les lettres trouvées
+                  </button>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Final word input - shown only when all letters are found */}
+        <AnimatePresence>
+          {allLettersFound() && !wordValidated && (
             <motion.div
               className="fixed inset-0 bg-midnight/95 flex items-center justify-center p-6 z-50"
               initial={{ opacity: 0 }}
@@ -393,7 +448,16 @@ const Phase3 = () => {
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
               >
-                <h3 className="font-display text-xl text-pearl mb-4">
+                <motion.div
+                  className="text-4xl mb-4"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', delay: 0.2 }}
+                >
+                  ✨
+                </motion.div>
+                
+                <h3 className="font-display text-xl text-gold mb-4">
                   Le mot final
                 </h3>
                 

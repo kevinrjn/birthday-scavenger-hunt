@@ -50,41 +50,41 @@ et où le courant s'arrête.`,
       type: 'association',
       instruction: `Rien ne tient par hasard. Associez chaque chose à ce qui la maintient.`,
       zoneA: [
+        { id: 6, text: 'Toit' },
+        { id: 9, text: 'Tente' },
         { id: 1, text: 'Arbre' },
-        { id: 2, text: 'Maison' },
-        { id: 3, text: 'Montagne' },
+        { id: 10, text: 'Lustre' },
         { id: 4, text: 'Pont' },
+        { id: 8, text: 'Cerf-volant' },
+        { id: 7, text: 'Porte' },
+        { id: 2, text: 'Maison' },
         { id: 5, text: 'Statue' },
-        { id: 6, text: 'Tour' },
-        { id: 7, text: 'Corps' },
-        { id: 8, text: 'Route' },
-        { id: 9, text: 'Mur' },
-        { id: 10, text: 'Escalier' }
+        { id: 3, text: 'Bateau' }
       ],
       zoneB: [
+        { id: 7, text: 'Gonds' },
+        { id: 4, text: 'Piliers' },
+        { id: 3, text: 'Ancre' },
         { id: 1, text: 'Racines' },
         { id: 2, text: 'Fondations' },
-        { id: 3, text: 'Socle' },
-        { id: 4, text: 'Base' },
-        { id: 5, text: 'Ancrage' },
-        { id: 6, text: 'Appui' },
-        { id: 7, text: 'Structure' },
-        { id: 8, text: 'Sol' },
-        { id: 9, text: 'Équilibre' },
-        { id: 10, text: 'Poids' }
+        { id: 9, text: 'Piquets' },
+        { id: 6, text: 'Charpente' },
+        { id: 8, text: 'Fil' },
+        { id: 10, text: 'Chaîne' },
+        { id: 5, text: 'Socle' }
       ],
       // Correct pairings: A_id -> B_id
       correctPairs: {
         1: 1,  // Arbre -> Racines
         2: 2,  // Maison -> Fondations
-        3: 4,  // Montagne -> Base
-        4: 5,  // Pont -> Ancrage
-        5: 3,  // Statue -> Socle
-        6: 6,  // Tour -> Appui
-        7: 7,  // Corps -> Structure
-        8: 8,  // Route -> Sol
-        9: 9,  // Mur -> Équilibre
-        10: 10 // Escalier -> Poids
+        3: 3,  // Bateau -> Ancre
+        4: 4,  // Pont -> Piliers
+        5: 5,  // Statue -> Socle
+        6: 6,  // Toit -> Charpente
+        7: 7,  // Porte -> Gonds
+        8: 8,  // Cerf-volant -> Fil
+        9: 9,  // Tente -> Piquets
+        10: 10 // Lustre -> Chaîne
       }
     },
     clueAfterPuzzle: `Je repose sur le sol
