@@ -333,7 +333,7 @@ const Phase3 = () => {
                   <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
                 </div>
 
-                {/* Dev mode: simulate all stars */}
+                {/* Dev mode: simulate all stars - COMMENTED OUT FOR PRODUCTION
                 {isDev && (
                   <button
                     onClick={devRevealAllStars}
@@ -342,6 +342,7 @@ const Phase3 = () => {
                     [DEV] Révéler toutes les étoiles
                   </button>
                 )}
+                */}
               </motion.div>
             </motion.div>
           )}
@@ -432,7 +433,7 @@ const Phase3 = () => {
                   <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
                 </div>
 
-                {/* Dev mode: simulate all letters found */}
+                {/* Dev mode: simulate all letters found - COMMENTED OUT FOR PRODUCTION
                 {isDev && (
                   <button
                     onClick={devAllLettersFound}
@@ -441,6 +442,7 @@ const Phase3 = () => {
                     [DEV] Toutes les lettres trouvées
                   </button>
                 )}
+                */}
               </motion.div>
             </motion.div>
           )}
@@ -537,7 +539,7 @@ const Phase3 = () => {
                   <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto" />
                 </div>
 
-                {/* Dev mode: simulate all words validated */}
+                {/* Dev mode: simulate all words validated - COMMENTED OUT FOR PRODUCTION
                 {isDev && (
                   <button
                     onClick={devAllWordsValidated}
@@ -546,6 +548,7 @@ const Phase3 = () => {
                     [DEV] Tous les mots validés
                   </button>
                 )}
+                */}
               </motion.div>
             </motion.div>
           )}

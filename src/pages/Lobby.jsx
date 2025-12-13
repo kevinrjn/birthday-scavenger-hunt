@@ -250,7 +250,7 @@ const Lobby = () => {
           </motion.div>
         )}
 
-        {/* Dev mode buttons */}
+        {/* Dev mode buttons - COMMENTED OUT FOR PRODUCTION
         {isDev && (
           <div className="mt-6 space-y-3">
             <div className="flex flex-wrap gap-2 justify-center">
@@ -289,7 +289,6 @@ const Lobby = () => {
               </button>
             </div>
 
-            {/* Team selector for dev mode */}
             <div className="flex flex-wrap gap-2 justify-center">
               <span className="text-xs text-pearl/40 self-center">🧪 Choisir équipe:</span>
               {['fire', 'air', 'water', 'earth'].map((element) => (
@@ -314,6 +313,7 @@ const Lobby = () => {
             </div>
           </div>
         )}
+        */}
       </motion.div>
     </PageWrapper>
   )
